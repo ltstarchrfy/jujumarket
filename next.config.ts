@@ -27,6 +27,29 @@ const nextConfig: NextConfig = {
       { source: "/barbosa", destination: "/" },
     ];
   },
+  // Bandwidth saver: long cache for static assets so repeat visitors
+  // don't re-download them (Vercel quota is per-account egress)
+  async headers() {
+    return [
+      {
+        source: "/:asset(music|flip|click).mp3",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/:asset(vip-popup.jpg|ff-max-image.jpg|ff-original-image.jpg|ff-old-icon.jpg|QRIS.png|avatar.jpg)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        // Service worker must always revalidate so updates are picked up
+        source: "/sw.js",
+        headers: [{ key: "Cache-Control", value: "no-cache, must-revalidate" }],
+      },
+    ];
+  },
   turbopack: {
     root: path.resolve(__dirname),
     resolveAlias: {
