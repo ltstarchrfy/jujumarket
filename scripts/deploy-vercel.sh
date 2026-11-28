@@ -17,21 +17,15 @@ set -e
 ROOT="/home/z/my-project"
 cd "$ROOT"
 
-# --- Muat token ---
+# --- Muat token (kalau ada) ---
 if [ -f "$ROOT/.env.vercel" ]; then
   # shellcheck disable=SC1091
   source "$ROOT/.env.vercel"
 fi
-if [ -z "$VERCEL_TOKEN" ]; then
-  echo "❌ VERCEL_TOKEN belum ada."
-  echo "   Buat file .env.vercel berisi: VERCEL_TOKEN=token_kamu"
-  echo "   Token dibuat di: vercel.com → Account Settings → Tokens"
-  exit 1
-fi
 
 MODE="${1:-deploy}"
 
-# --- Mode status: cek situs tanpa deploy ---
+# --- Mode status: cek situs tanpa deploy (tidak butuh token) ---
 if [ "$MODE" = "status" ]; then
   CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://jujumarket.vercel.app)
   if [ "$CODE" = "200" ]; then
@@ -42,6 +36,14 @@ if [ "$MODE" = "status" ]; then
     echo "⚠️  Situs balik HTTP $CODE"
   fi
   exit 0
+fi
+
+# --- Token wajib hanya untuk deploy ---
+if [ -z "$VERCEL_TOKEN" ]; then
+  echo "❌ VERCEL_TOKEN belum ada."
+  echo "   Buat file .env.vercel berisi: VERCEL_TOKEN=token_kamu"
+  echo "   Token dibuat di: vercel.com → Account Settings → Tokens"
+  exit 1
 fi
 
 # --- Mode deploy ---
